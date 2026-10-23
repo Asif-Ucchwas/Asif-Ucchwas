@@ -20,9 +20,9 @@ M.E.S. Electrical & Electronics Engineering, Lamar University (2026) · Beaumont
 
 <div align="center">
 
-| **9** | **1,010+** | **400** | **98%** |
+| **9** | **43,420** | **400** | **130** |
 |:---:|:---:|:---:|:---:|
-| Live Repos | Benchmark Trials Run | Cross-Validation Tests, 0 Discrepancies | Best Planner Success Rate |
+| Live Repos | Planner Runs in Thesis Re-evaluation | Cross-Validation Tests, 0 Discrepancies | Seeded Maps, Exact Collision Checker |
 
 </div>
 
@@ -30,7 +30,7 @@ M.E.S. Electrical & Electronics Engineering, Lamar University (2026) · Beaumont
 
 ### The short version
 
-My thesis planner beats RRT* by 5.87% on path length with a 98% success rate. That proved I could plan a path. The next question was whether I could build everything *around* it — perception, embedded networking, real-time control, cloud infrastructure, multi-agent coordination — the full stack a robot actually needs to move through the real world.
+My thesis planner solves 100 of 130 benchmark maps against 49 for plain RRT* (exact collision rule), but I also re-tested it against stronger baselines and retracted my original headline numbers. That proved I could plan a path, and that I should check my own claims. The next question was whether I could build everything *around* it — perception, embedded networking, real-time control, cloud infrastructure, multi-agent coordination — the full stack a robot actually needs to move through the real world.
 
 So I mapped out five pieces of that stack I hadn't built yet, and built each one as an independent project, from scratch. Nine repos below, all live, all with a `DEVLOG.md` documenting what actually broke along the way — not a highlight reel with the mistakes cut out.
 
@@ -57,7 +57,7 @@ Then I benchmarked the whole thing against my own published thesis planner — i
 | **ControlLoop-RT** | I can design a controller *and* know when not to trust it | PID beat MPC on unconstrained tracking (6.06% vs 8.18% overshoot) — reported honestly. Fault-injection-tested safety fallback cut uncontrolled coast distance from 0.48 rad to 0.0000 rad | [controlloop-rt](https://github.com/Asif-Ucchwas/controlloop-rt) |
 | **MultiPlan** | I can build planning algorithms from primary sources, not memory | 48/48 Reeds-Shepp words cross-validated, 400 automated tests, 0 discrepancies. Benchmarked directly against my own thesis planner | [multiplan](https://github.com/Asif-Ucchwas/multiplan) |
 | **TelemOps** | I can ship the infrastructure a robot fleet actually runs on | Docker + Kubernetes + Terraform pipeline, load-tested to a measured ~9,700 frames/sec ceiling, proved PVC durability by killing and rebuilding the cluster | [telemops](https://github.com/Asif-Ucchwas/telemops) |
-| **Hybrid A\*–RRT\*** | Where all of this started — my Master's thesis | 5.87% path-length improvement over RRT*, 98% vs 60% success rate across 50 trials; ported to live ROS2 nodes with Gazebo/Nav2/TurtleBot3; from-scratch Kalman filter (44.1% error reduction) | [hybrid-a-star-rrtstar-path-planning](https://github.com/Asif-Ucchwas/hybrid-a-star-rrtstar-path-planning) · [thesis (ProQuest)](https://www.proquest.com/dissertations-theses/obstacle-avoidance-optimal-path-planning/docview/32699575) |
+| **Hybrid A\*–RRT\*** | Where all of this started — my Master's thesis | honestly re-evaluated on 130 maps (43,420 runs): solves 100 vs 49 of 130 maps against RRT*, only 0.4–1.2% shorter than tightened Theta* at 6.5–33.7× the time; ported to live ROS2 nodes with Gazebo/Nav2/TurtleBot3; from-scratch Kalman filter (44.1% error reduction) | [hybrid-a-star-rrtstar-path-planning](https://github.com/Asif-Ucchwas/hybrid-a-star-rrtstar-path-planning) · [thesis (ProQuest)](https://www.proquest.com/dissertations-theses/obstacle-avoidance-optimal-path-planning/docview/32699575) |
 
 **By the numbers:**
 
@@ -68,7 +68,7 @@ Then I benchmarked the whole thing against my own published thesis planner — i
 | ControlLoop-RT | 0.48 → 0.0000 rad uncontrolled coast distance after redesign |
 | MultiPlan | 400/400 cross-validation tests, 0 discrepancies |
 | TelemOps | ~9,700 frames/sec measured throughput ceiling |
-| Hybrid A\*–RRT\* | 5.87% shorter paths, 98% vs 60% success rate over RRT* |
+| Hybrid A\*–RRT\* | 100 vs 49 of 130 maps solved against RRT*; 0.4–1.2% shorter than tightened Theta* (retracted earlier claims) |
 
 ---
 
@@ -98,7 +98,7 @@ This is the detail a short bio can't hold. Every line below is something I built
 <summary><b>Motion Planning & Trajectory Optimization</b></summary>
 <br>
 
-- **A\*, RRT, RRT\*, PRM, DWA** — implemented as clean, independently tested modules; extended into a novel hybrid planner *(Hybrid A\*–RRT\*)*
+- **A\*, Theta\*, RRT\*, BIT\*** — implemented as clean, independently tested modules; extended into a novel hybrid planner *(Hybrid A\*–RRT\*)*
 - **Dubins & Reeds-Shepp nonholonomic curves** — all 6 Dubins primitives plus full 48-word Reeds-Shepp coverage, implemented from cited primary sources and cross-validated against an independent reference across 400 automated tests, zero discrepancies *(MultiPlan)*
 - **Behavior trees / task planning** — full `py_trees` implementation with blackboard state sharing, fallback/recovery subtrees, verified on both success and forced-failure paths *(MultiPlan)*
 - **Computational geometry** — Shapely/GEOS workspace modeling, visibility-graph construction, Dijkstra shortest path, with measured O(n²·m) scaling behavior *(MultiPlan)*
